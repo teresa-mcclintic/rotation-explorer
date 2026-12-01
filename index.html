@@ -27,8 +27,8 @@
 <section class="panel">
 <div class="challenge-prompt"><span class="small muted" id="challengeFigure">Triangle</span><strong id="challengePrompt"></strong><span class="small">Center of rotation: (0, 0)</span></div>
 <svg id="challengeGraph" class="challenge-graph" viewBox="0 0 440 440" role="img" aria-label="Coordinate grid. Tap or click to plot the selected image vertex. Coordinate entry is also available."></svg>
-<div class="legend challenge-legend"><span><i class="swatch" style="background:#275f95"></i>Preimage</span><span><i class="swatch" style="background:#00836a"></i>Your image</span><span><i class="swatch" style="background:#c48619"></i>Origin</span><span><i class="reference-key" aria-hidden="true"></i>Reference circle</span></div>
-<div class="notice"><h2>Think before you plot</h2><p class="question">Where will each vertex land after the rotation?</p><p class="muted">The dashed circle passes through the vertex closest to the origin. Use it and the coordinate patterns you discovered to guide your rotation.</p></div>
+<div class="legend challenge-legend"><span><i class="swatch" style="background:#275f95"></i>Preimage</span><span><i class="swatch" style="background:#00836a"></i>Your image</span><span><i class="swatch" style="background:#c48619"></i>Origin</span><span><i class="reference-key" aria-hidden="true"></i><span id="challengeReferenceLabel">Reference circle</span></span></div>
+<div class="notice"><h2>Think before you plot</h2><p class="question">Where will each vertex land after the rotation?</p><p class="muted">The dashed circle passes through the selected preimage vertex. It changes as you select each vertex. Use it to help locate the rotated point.</p></div>
 </section>
 <section class="panel controls challenge-controls">
 <div><h2>Rotation Challenge</h2><p id="challengeCount" class="muted small"></p><div class="progress-track" aria-hidden="true"><div class="progress-fill" id="challengeProgress"></div></div></div>
@@ -81,13 +81,16 @@ line2([n,-limit],[n,limit],{stroke:n?'#dfe7ed':'#253e51','stroke-width':n?1:2});
 line2([-limit,n],[limit,n],{stroke:n?'#dfe7ed':'#253e51','stroke-width':n?1:2});
 if(n){text2(center+n*step,center+14,n,{'text-anchor':'middle'});text2(center-7,center-n*step+4,n,{'text-anchor':'end'})}}
 text2(center+9,center+14,'0');text2(429,center-8,'x',{'font-weight':'bold'});text2(center+9,12,'y',{'font-weight':'bold'});
-const radius=Math.min(...current().p.map(p=>Math.hypot(p[0],p[1])))*step;
+const referenceVertex=current().p[selected];
+const radius=Math.hypot(...referenceVertex)*step;
 if(radius>0)add('circle',{cx:center,cy:center,r:radius,fill:'none',stroke:'#698b9d','stroke-width':1.7,'stroke-dasharray':'5 4','pointer-events':'none'});
-drawFigure(current().p,false);drawFigure(answer,true);add('circle',{cx:center,cy:center,r:3.7,fill:'#c48619',stroke:'white','stroke-width':1,'pointer-events':'none'});
+drawFigure(current().p,false);
+if(!solved){const [vx,vy]=pos(referenceVertex);add('circle',{cx:vx,cy:vy,r:8.5,fill:'none',stroke:original,'stroke-width':1.7,'pointer-events':'none'});}
+drawFigure(answer,true);add('circle',{cx:center,cy:center,r:3.7,fill:'#c48619',stroke:'white','stroke-width':1,'pointer-events':'none'});
 }
 function syncEntry(){const p=answer[selected];el('challengeX').value=String(p?p[0]:0);el('challengeY').value=String(p?p[1]:0)}
 function refresh(){
-const c=current();el('challengeFigure').textContent=c.p.length===3?'Triangle':c.p.length===4?'Quadrilateral':'Pentagon';
+const c=current();el('challengeReferenceLabel').textContent='Reference circle: '+names[selected];el('challengeFigure').textContent=c.p.length===3?'Triangle':c.p.length===4?'Quadrilateral':'Pentagon';
 el('challengePrompt').textContent='Rotate '+c.a+'° '+(c.d===1?'counterclockwise':'clockwise')+'.';
 el('challengeCount').textContent='Challenge '+(q+1)+' of '+problems.length+' • '+completed.size+' completed';
 el('challengeProgress').style.width=(completed.size/problems.length*100)+'%';
