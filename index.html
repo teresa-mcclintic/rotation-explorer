@@ -32,7 +32,7 @@
 </section>
 <section class="panel controls challenge-controls">
 <div><h2>Rotation Challenge</h2><p id="challengeCount" class="muted small"></p><div class="progress-track" aria-hidden="true"><div class="progress-fill" id="challengeProgress"></div></div></div>
-<div><span class="label">Plot the rotated figure</span><p class="small">Select a vertex, then click its new location on the grid. The app connects the vertices automatically. To move a vertex, select it again and click a new location.</p><div class="buttons" id="challengeVertices" role="group" aria-label="Select image vertex"></div><p id="challengeSelected" class="small muted"></p></div>
+<div><span class="label">Plot the rotated figure</span><p class="small">Select a vertex, then click its new location on the grid. Click again to adjust that vertex, or select another vertex when you are ready. The app connects the vertices automatically.</p><div class="buttons" id="challengeVertices" role="group" aria-label="Select image vertex"></div><p id="challengeSelected" class="small muted"></p></div>
 <div><span class="label">Or enter coordinates</span><div class="coord-entry"><label for="challengeX">x</label><select id="challengeX"></select><label for="challengeY">y</label><select id="challengeY"></select><button id="challengePlace">Plot vertex</button></div></div>
 <table><thead><tr><th>Vertex</th><th>Preimage</th><th>Your image</th><th>Check</th></tr></thead><tbody id="challengeResults"></tbody></table>
 <div class="buttons"><button id="challengeUndo">Undo</button><button id="challengeClear">Clear image</button></div>
@@ -111,7 +111,7 @@ const box=el('challengeFeedback');box.className='challenge-feedback'+(solved?' g
 draw();
 }
 function snapshot(){history.push({answer:answer.map(p=>p?p.slice():null),selected})}
-function plot(p){if(solved)return;snapshot();answer[selected]=p;checked=false;feedback=answer.every(Boolean)?'All vertices are plotted. Check your answer!':'Keep plotting the remaining vertices.';let next=answer.findIndex((v,i)=>i>selected&&!v);if(next<0)next=answer.findIndex(v=>!v);if(next>=0)selected=next;syncEntry();refresh()}
+function plot(p){if(solved)return;snapshot();answer[selected]=p;checked=false;feedback=answer.every(Boolean)?'All vertices are plotted. Check your answer!':'Vertex plotted. Select another vertex when you are ready.';syncEntry();refresh()}
 function newProblem(i){q=i;selected=0;answer=current().p.map(()=>null);history=[];checked=false;solved=false;feedback='Plot every vertex, then check your answer.';syncEntry();refresh()}
 for(const id of ['challengeX','challengeY']){for(let n=-limit;n<=limit;n++){const opt=document.createElement('option');opt.value=String(n);opt.textContent=String(n);el(id).append(opt)}el(id).value='0'}
 g.addEventListener('click',e=>{if(solved)return;const m=g.getScreenCTM();if(!m)return;const v=g.createSVGPoint();v.x=e.clientX;v.y=e.clientY;const p=v.matrixTransform(m.inverse());if(p.x<center-limit*step-step/2||p.x>center+limit*step+step/2||p.y<center-limit*step-step/2||p.y>center+limit*step+step/2)return;plot([Math.max(-limit,Math.min(limit,Math.round((p.x-center)/step))),Math.max(-limit,Math.min(limit,Math.round((center-p.y)/step)))])});
