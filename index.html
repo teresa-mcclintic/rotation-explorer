@@ -27,8 +27,9 @@
 <section class="panel">
 <div class="challenge-prompt"><span class="small muted" id="challengeFigure">Triangle</span><strong id="challengePrompt"></strong><span class="small">Center of rotation: (0, 0)</span></div>
 <svg id="challengeGraph" class="challenge-graph" viewBox="0 0 440 440" role="img" aria-label="Coordinate grid. Tap or click to plot the selected image vertex. Coordinate entry is also available."></svg>
-<div class="legend challenge-legend"><span><i class="swatch" style="background:#275f95"></i>Preimage</span><span><i class="swatch" style="background:#00836a"></i>Your image</span><span><i class="swatch" style="background:#c48619"></i>Origin</span><span><i class="reference-key" aria-hidden="true"></i><span id="challengeReferenceLabel">Reference circle</span></span></div>
-<div class="notice"><h2>Think before you plot</h2><p class="question">Where will each vertex land after the rotation?</p><p class="muted">The dashed circle passes through the selected preimage vertex. It changes as you select each vertex. Use it to help locate the rotated point.</p></div>
+<div class="legend challenge-legend"><span><i class="swatch" style="background:#275f95"></i>Preimage</span><span><i class="swatch" style="background:#00836a"></i>Your image</span><span><i class="swatch" style="background:#c48619"></i>Origin</span><span id="challengeReferenceKey"><i class="reference-key" aria-hidden="true"></i><span id="challengeReferenceLabel">Reference circle</span></span></div>
+<div id="challengeReferenceControl" hidden><label class="check" style="justify-content:center;margin:12px 0 0;font-weight:600"><input id="challengeReferenceToggle" type="checkbox"> Show reference circle</label></div>
+<div class="notice"><h2>Think before you plot</h2><p class="question">Where will each vertex land after the rotation?</p><p class="muted" id="challengeReferenceHint">The dashed circle passes through the selected preimage vertex. It changes as you select each vertex. Use it to help locate the rotated point.</p></div>
 </section>
 <section class="panel controls challenge-controls">
 <div><h2>Rotation Challenge</h2><p id="challengeCount" class="muted small"></p><div class="progress-track" aria-hidden="true"><div class="progress-fill" id="challengeProgress"></div></div></div>
@@ -60,6 +61,8 @@ const el=id=>document.getElementById(id), g=el('challengeGraph'), ns2='http://ww
 const names='ABCDE', original='#275f95', student='#00836a';
 let q=0,selected=0,answer=problems[0].p.map(()=>null),history=[],checked=false,solved=false,feedback='Plot every vertex, then check your answer.',completed=new Set();
 const current=()=>problems[q];
+const referenceOptional=()=>q>=problems.length-5;
+const showReference=()=>!referenceOptional()||el("challengeReferenceToggle").checked;
 const expected=(p,a,d)=>{let t=((a*d%360)+360)%360;let [x,y]=p;return t===90?[-y,x]:t===180?[-x,-y]:t===270?[y,-x]:[x,y]};
 const same=(p,r)=>p!==null&&p[0]===r[0]&&p[1]===r[1];
 const correct=i=>same(answer[i],expected(current().p[i],current().a,current().d));
@@ -83,14 +86,14 @@ if(n){text2(center+n*step,center+14,n,{'text-anchor':'middle'});text2(center-7,c
 text2(center+9,center+14,'0');text2(429,center-8,'x',{'font-weight':'bold'});text2(center+9,12,'y',{'font-weight':'bold'});
 const referenceVertex=current().p[selected];
 const radius=Math.hypot(...referenceVertex)*step;
-if(radius>0)add('circle',{cx:center,cy:center,r:radius,fill:'none',stroke:'#698b9d','stroke-width':1.7,'stroke-dasharray':'5 4','pointer-events':'none'});
+if(showReference()&&radius>0)add('circle',{cx:center,cy:center,r:radius,fill:'none',stroke:'#698b9d','stroke-width':1.7,'stroke-dasharray':'5 4','pointer-events':'none'});
 drawFigure(current().p,false);
 if(!solved){const [vx,vy]=pos(referenceVertex);add('circle',{cx:vx,cy:vy,r:8.5,fill:'none',stroke:original,'stroke-width':1.7,'pointer-events':'none'});}
 drawFigure(answer,true);add('circle',{cx:center,cy:center,r:3.7,fill:'#c48619',stroke:'white','stroke-width':1,'pointer-events':'none'});
 }
 function syncEntry(){const p=answer[selected];el('challengeX').value=String(p?p[0]:0);el('challengeY').value=String(p?p[1]:0)}
 function refresh(){
-const c=current();el('challengeReferenceLabel').textContent='Reference circle: '+names[selected];el('challengeFigure').textContent=c.p.length===3?'Triangle':c.p.length===4?'Quadrilateral':'Pentagon';
+const c=current();el('challengeReferenceControl').hidden=!referenceOptional();el('challengeReferenceKey').hidden=!showReference();el('challengeReferenceHint').textContent=referenceOptional()?'Try rotating without the reference circle. You can turn it on if you need help.':'The dashed circle passes through the selected preimage vertex. It changes as you select each vertex. Use it to help locate the rotated point.';el('challengeReferenceLabel').textContent='Reference circle: '+names[selected];el('challengeFigure').textContent=c.p.length===3?'Triangle':c.p.length===4?'Quadrilateral':'Pentagon';
 el('challengePrompt').textContent='Rotate '+c.a+'° '+(c.d===1?'counterclockwise':'clockwise')+'.';
 el('challengeCount').textContent='Challenge '+(q+1)+' of '+problems.length+' • '+completed.size+' completed';
 el('challengeProgress').style.width=(completed.size/problems.length*100)+'%';
@@ -112,9 +115,10 @@ draw();
 }
 function snapshot(){history.push({answer:answer.map(p=>p?p.slice():null),selected})}
 function plot(p){if(solved)return;snapshot();answer[selected]=p;checked=false;feedback=answer.every(Boolean)?'All vertices are plotted. Check your answer!':'Vertex plotted. Select another vertex when you are ready.';syncEntry();refresh()}
-function newProblem(i){q=i;selected=0;answer=current().p.map(()=>null);history=[];checked=false;solved=false;feedback='Plot every vertex, then check your answer.';syncEntry();refresh()}
+function newProblem(i){q=i;el('challengeReferenceToggle').checked=false;selected=0;answer=current().p.map(()=>null);history=[];checked=false;solved=false;feedback='Plot every vertex, then check your answer.';syncEntry();refresh()}
 for(const id of ['challengeX','challengeY']){for(let n=-limit;n<=limit;n++){const opt=document.createElement('option');opt.value=String(n);opt.textContent=String(n);el(id).append(opt)}el(id).value='0'}
 g.addEventListener('click',e=>{if(solved)return;const m=g.getScreenCTM();if(!m)return;const v=g.createSVGPoint();v.x=e.clientX;v.y=e.clientY;const p=v.matrixTransform(m.inverse());if(p.x<center-limit*step-step/2||p.x>center+limit*step+step/2||p.y<center-limit*step-step/2||p.y>center+limit*step+step/2)return;plot([Math.max(-limit,Math.min(limit,Math.round((p.x-center)/step))),Math.max(-limit,Math.min(limit,Math.round((center-p.y)/step)))])});
+el('challengeReferenceToggle').onchange=()=>refresh();
 el('challengePlace').onclick=()=>plot([Number(el('challengeX').value),Number(el('challengeY').value)]);
 el('challengeUndo').onclick=()=>{if(solved||!history.length)return;const h=history.pop();answer=h.answer;selected=h.selected;checked=false;feedback='Last change undone. Keep going.';syncEntry();refresh()};
 el('challengeClear').onclick=()=>{if(solved)return;snapshot();answer=current().p.map(()=>null);selected=0;checked=false;feedback='Image cleared. Try plotting again.';syncEntry();refresh()};
